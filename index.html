@@ -40,6 +40,8 @@
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   /* "Shrink to fit": the player is drawn at a computer-screen size, then scaled down to the box */
   .player.fit iframe{width:var(--vw);height:var(--vh);inset:auto;top:0;left:0;transform-origin:0 0;transform:scale(var(--s,1))}
+  .player.crop{aspect-ratio:480/603}
+  .player.crop iframe{top:calc(var(--crop) * var(--s,1) * -1px)}
   .opt{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
   .opt:first-of-type{border-top:0;padding-top:0}
   .opt b{display:block;font-size:15px}
@@ -116,7 +118,7 @@ const TESTS = [
   const DRIVE_OPTIONS = [
     { label: "Option A: tall box", note: "For a video filmed vertically", cls: "tall" },
     { label: "Option B: wide box, shrunk to fit", note: "For a video filmed sideways", cls: "wide fit", vw: 640, vh: 360 },
-    { label: "Option C: tall box, shrunk to fit", note: "Vertical video, if Option A is still cut off", cls: "tall fit", vw: 480, vh: 853 }
+    { label: "Option C: tall box, shrunk to fit", note: "Vertical video, if Option A is still cut off", cls: "tall fit crop", vw: 480, vh: 853, crop: 250 }
   ];
 
   document.getElementById("list").innerHTML = TESTS.map((t, i) => {
@@ -126,7 +128,7 @@ const TESTS = [
     // Google Drive: tall box, player drawn at computer size and shrunk to fit (coach's pick, Dec 6, 2026: Option C)
     if (e && e.site === "Google Drive") {
       const o = DRIVE_OPTIONS[2];
-      player = '<div class="player ' + o.cls + '" style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px" data-vw="' + o.vw + '">' + frame(e.src, t.name) + '</div>';
+      player = '<div class="player ' + o.cls + '" style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px' + (o.crop ? ';--crop:' + o.crop : '') + '" data-vw="' + o.vw + '">' + frame(e.src, t.name) + '</div>';
     }
     return '<section class="ex"><div class="ex-top"><span class="num">Test ' + (i + 1) + '</span><span class="src">' + esc(site) + '</span></div>' +
       '<h2>' + esc(t.name) + '</h2><div class="what">' + esc(t.what) + '</div>' + player +

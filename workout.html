@@ -302,6 +302,9 @@
   .player.insta{height:640px;max-width:400px;margin-left:auto;margin-right:auto;background:#fff;border:1px solid var(--line)}
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .player.fit iframe{width:var(--vw);height:var(--vh);inset:auto;top:0;left:0;transform-origin:0 0;transform:scale(var(--s,1))}
+  /* Google Drive: hide the empty black area Drive leaves above the video (top 250 of its 853 px) */
+  .player.crop{aspect-ratio:480/603}
+  .player.crop iframe{top:calc(var(--crop) * var(--s,1) * -1px)}
   .v-open{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:600;font-size:15px;color:var(--maroon);text-decoration:none}
 </style>
 </head>
@@ -1460,7 +1463,7 @@ const RECOVERY_NUTRITION = {
     }
     if (host === "drive.google.com") {
       const m = /\/file\/d\/([^/]+)/.exec(u.pathname);
-      return m ? { src: "https://drive.google.com/file/d/" + encodeURIComponent(m[1]) + "/preview", cls: "tall fit", vw: 480, vh: 853 } : null;
+      return m ? { src: "https://drive.google.com/file/d/" + encodeURIComponent(m[1]) + "/preview", cls: "tall fit crop", vw: 480, vh: 853, crop: 250 } : null;
     }
     if (host === "instagram.com") {
       const m = /^\/(reel|p|tv)\/([^/]+)/.exec(u.pathname);
@@ -1494,7 +1497,7 @@ const RECOVERY_NUTRITION = {
       const em = embedOf(v.url);
       if (em) {
         return '<div class="v-embed">' + (v.label ? '<div class="v-label-in">' + esc(v.label) + '</div>' : '') +
-          '<div class="player ' + em.cls + '"' + (em.vw ? ' style="--vw:' + em.vw + 'px;--vh:' + em.vh + 'px" data-vw="' + em.vw + '"' : '') + '>' +
+          '<div class="player ' + em.cls + '"' + (em.vw ? ' style="--vw:' + em.vw + 'px;--vh:' + em.vh + 'px' + (em.crop ? ';--crop:' + em.crop : '') + '" data-vw="' + em.vw + '"' : '') + '>' +
           '<iframe src="' + esc(em.src) + '" title="' + esc(e.name) + ' video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
           '<a class="v-open" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open on ' + esc(src || siteName(v.url)) + ' →</a></div>';
       }
