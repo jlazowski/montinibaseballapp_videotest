@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Video Test – Montini Catholic Baseball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#5E1923; --maroon-tint:#F5EAEB; --black:#111111; --ink:#1A1A1A;
+    --grey:#6A6A6A; --line:#E4E2DF; --bg:#F5F4F2; --radius:14px;
+    --head:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+    --body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--black);color:#fff;
+    padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+  .topbar small{display:block;font-size:10.5px;letter-spacing:.16em;color:#BDBDBD;text-transform:uppercase;font-weight:600}
+  .topbar b{font-family:var(--head);font-size:21px;letter-spacing:.03em;text-transform:uppercase}
+  main{max-width:720px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+  h1{font-family:var(--head);font-size:34px;text-transform:uppercase;line-height:1.1}
+  .intro{margin-top:8px;color:var(--grey)}
+  .note{background:var(--maroon-tint);color:var(--maroon);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15.5px;font-weight:500}
+  .ex{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:16px}
+  .ex-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .num{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--grey)}
+  .src{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--maroon);background:var(--maroon-tint);border-radius:999px;padding:3px 10px}
+  .ex h2{font-family:var(--head);font-size:24px;text-transform:uppercase;line-height:1.1;margin-top:4px}
+  .what{font-size:14.5px;color:var(--grey);margin-top:2px}
+  .player{position:relative;width:100%;margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
+  .player.wide{aspect-ratio:16/9}
+  .player.tall{aspect-ratio:9/16;max-width:340px;margin-left:auto;margin-right:auto}
+  .player.insta{height:640px;max-width:400px;margin-left:auto;margin-right:auto;background:#fff;border:1px solid var(--line)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .fallback{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600;font-size:15px;color:var(--maroon);text-decoration:none}
+  footer{margin-top:24px;font-size:13.5px;color:var(--grey);text-align:center}
+</style>
+</head>
+<body>
+<header class="topbar"><small>Montini Catholic</small><b>Baseball · Video Test</b></header>
+<main>
+  <h1>Video Test</h1>
+  <p class="intro">Ten exercises from the app, with the video playing right on the page instead of opening YouTube.</p>
+  <p class="note">Tap play on each one. Note which play here and which don't. The "Open on…" link under each video is the backup if one won't play.</p>
+  <div id="list"></div>
+  <footer>Test page only. Players' app link is unchanged.</footer>
+</main>
+
+<script>
+/* ---------- TEST VIDEOS: links copied exactly from the app's Exercise Bank ---------- */
+const TESTS = [
+  { name: "Front Squat",               what: "YouTube · regular video",         url: "https://www.youtube.com/watch?v=uYumuL_G_V0" },
+  { name: "World's Greatest Stretch",  what: "YouTube · short youtu.be link",   url: "https://youtu.be/-CiWQ2IvY34?si=TSjv7BpkP8QaVbyL" },
+  { name: "Med Ball Slam",             what: "YouTube · short youtu.be link",   url: "https://youtu.be/CkO1mfSBvv4?si=m1JWFebc5o3Y4SFK" },
+  { name: "90/90 Hip Rotations",       what: "YouTube Shorts (vertical)",       url: "https://youtube.com/shorts/vur9ps_EM6E?si=XOO8YWV9HLAtepyi" },
+  { name: "Step-Backs",                what: "YouTube · should start at 3:15",  url: "https://www.youtube.com/watch?v=9dGj0jVhjcI&t=195s" },
+  { name: "Turn and Burn",             what: "YouTube · should start at 1:26",  url: "https://www.youtube.com/watch?v=JqiB94_NSjc&t=86s" },
+  { name: "Reverse Throws",            what: "Google Drive (PlyoCare)",         url: "https://drive.google.com/file/d/1hKKSEE1soWA6he2Vq9RsKNGnNK1O3YD9/view?usp=drive_link" },
+  { name: "Forward Fly to Overhead Reach", what: "Google Drive (J-Band)",        url: "https://drive.google.com/file/d/1v8fQstGgqhCXbLIw1T3dU3QYUrOZT8X9/view?usp=drive_link" },
+  { name: "Kickstand Drill",           what: "Instagram reel",                  url: "https://www.instagram.com/reel/Df0BipAoV5d/" },
+  { name: "Resisted Glove Side Progression", what: "TikTok",                     url: "https://www.tiktok.com/@robbyrow12/video/7478809576314375467" }
+];
+
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  // "1m30s", "90s", "90" → seconds
+  const secs = t => { if (!t) return 0; const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t); return m ? (+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0) : 0; };
+
+  // Turn a normal video link into a player that can sit inside the page
+  function toEmbed(url) {
+    let u; try { u = new URL(url); } catch (e) { return null; }
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    if (host === "youtube.com" || host === "youtu.be") {
+      let id = "", shorts = false;
+      if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+      else if (u.pathname.startsWith("/shorts/")) { id = u.pathname.split("/")[2]; shorts = true; }
+      else if (u.pathname.startsWith("/embed/")) id = u.pathname.split("/")[2];
+      else id = u.searchParams.get("v") || "";
+      if (!id) return null;
+      const start = secs(u.searchParams.get("t") || u.searchParams.get("start"));
+      return { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?playsinline=1&rel=0&modestbranding=1" + (start ? "&start=" + start : ""),
+               shape: shorts ? "tall" : "wide", site: "YouTube" };
+    }
+    if (host === "drive.google.com") {
+      const m = /\/file\/d\/([^/]+)/.exec(u.pathname);
+      return m ? { src: "https://drive.google.com/file/d/" + encodeURIComponent(m[1]) + "/preview", shape: "wide", site: "Google Drive" } : null;
+    }
+    if (host === "instagram.com") {
+      const m = /^\/(reel|p|tv)\/([^/]+)/.exec(u.pathname);
+      return m ? { src: "https://www.instagram.com/" + m[1] + "/" + encodeURIComponent(m[2]) + "/embed", shape: "insta", site: "Instagram" } : null;
+    }
+    if (host === "tiktok.com") {
+      const m = /\/video\/(\d+)/.exec(u.pathname);
+      return m ? { src: "https://www.tiktok.com/player/v1/" + m[1] + "?controls=1&description=0&music_info=0", shape: "tall", site: "TikTok" } : null;
+    }
+    return null;
+  }
+
+  document.getElementById("list").innerHTML = TESTS.map((t, i) => {
+    const e = toEmbed(t.url);
+    const site = e ? e.site : "the website";
+    const player = e
+      ? '<div class="player ' + e.shape + '"><iframe src="' + esc(e.src) + '" title="' + esc(t.name) + ' video" loading="lazy" ' +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" ' +
+        'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+      : '';
+    return '<section class="ex"><div class="ex-top"><span class="num">Test ' + (i + 1) + '</span><span class="src">' + esc(site) + '</span></div>' +
+      '<h2>' + esc(t.name) + '</h2><div class="what">' + esc(t.what) + '</div>' + player +
+      '<a class="fallback" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open on ' + esc(site) + ' →</a></section>';
+  }).join("");
+}
+</script>
+</body>
+</html>
