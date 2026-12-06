@@ -38,6 +38,12 @@
   .player.tall{aspect-ratio:9/16;max-width:340px;margin-left:auto;margin-right:auto}
   .player.insta{height:640px;max-width:400px;margin-left:auto;margin-right:auto;background:#fff;border:1px solid var(--line)}
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  /* "Shrink to fit": the player is drawn at a computer-screen size, then scaled down to the box */
+  .player.fit iframe{width:var(--vw);height:var(--vh);inset:auto;top:0;left:0;transform-origin:0 0;transform:scale(var(--s,1))}
+  .opt{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .opt:first-of-type{border-top:0;padding-top:0}
+  .opt b{display:block;font-size:15px}
+  .opt small{display:block;font-size:14px;color:var(--grey)}
   .fallback{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600;font-size:15px;color:var(--maroon);text-decoration:none}
   footer{margin-top:24px;font-size:13.5px;color:var(--grey);text-align:center}
 </style>
@@ -102,18 +108,38 @@ const TESTS = [
     return null;
   }
 
+  const frame = (src, title) => '<iframe src="' + esc(src) + '" title="' + esc(title) + ' video" loading="lazy" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" ' +
+    'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  // Google Drive fix options: three ways to show the same video, so the coach can pick the one that isn't cut off
+  const DRIVE_OPTIONS = [
+    { label: "Option A: tall box", note: "For a video filmed vertically", cls: "tall" },
+    { label: "Option B: wide box, shrunk to fit", note: "For a video filmed sideways", cls: "wide fit", vw: 640, vh: 360 },
+    { label: "Option C: tall box, shrunk to fit", note: "Vertical video, if Option A is still cut off", cls: "tall fit", vw: 480, vh: 853 }
+  ];
+
   document.getElementById("list").innerHTML = TESTS.map((t, i) => {
     const e = toEmbed(t.url);
     const site = e ? e.site : "the website";
-    const player = e
-      ? '<div class="player ' + e.shape + '"><iframe src="' + esc(e.src) + '" title="' + esc(t.name) + ' video" loading="lazy" ' +
-        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" ' +
-        'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
-      : '';
+    let player = e ? '<div class="player ' + e.shape + '">' + frame(e.src, t.name) + '</div>' : '';
+    if (e && e.site === "Google Drive") {
+      player = DRIVE_OPTIONS.map(o =>
+        '<div class="opt"><b>' + esc(o.label) + '</b><small>' + esc(o.note) + '</small>' +
+        '<div class="player ' + o.cls + '"' + (o.vw ? ' style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px" data-vw="' + o.vw + '"' : '') + '>' +
+        frame(e.src, t.name) + '</div></div>').join("");
+    }
     return '<section class="ex"><div class="ex-top"><span class="num">Test ' + (i + 1) + '</span><span class="src">' + esc(site) + '</span></div>' +
       '<h2>' + esc(t.name) + '</h2><div class="what">' + esc(t.what) + '</div>' + player +
       '<a class="fallback" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open on ' + esc(site) + ' →</a></section>';
   }).join("");
+
+  // Scale each "shrink to fit" player to the width of its box (and again if the phone is turned)
+  const fitPlayers = document.querySelectorAll(".player.fit");
+  const fitObserver = new ResizeObserver(entries => entries.forEach(en => {
+    const box = en.target;
+    box.style.setProperty("--s", box.clientWidth / Number(box.dataset.vw));
+  }));
+  fitPlayers.forEach(p => fitObserver.observe(p));
 }
 </script>
 </body>
