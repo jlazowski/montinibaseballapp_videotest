@@ -40,7 +40,6 @@
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   /* "Shrink to fit": the player is drawn at a computer-screen size, then scaled down to the box */
   .player.fit iframe{width:var(--vw);height:var(--vh);inset:auto;top:0;left:0;transform-origin:0 0;transform:scale(var(--s,1))}
-  .player.crop{aspect-ratio:480/603}
   .player.sized{aspect-ratio:var(--ar);max-width:340px;margin-left:auto;margin-right:auto}
   .player.crop iframe{top:calc(var(--crop) * var(--s,1) * -1px)}
   .opt{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
@@ -115,15 +114,8 @@ const TESTS = [
   const frame = (src, title) => '<iframe src="' + esc(src) + '" title="' + esc(title) + ' video" loading="lazy" ' +
     'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" ' +
     'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-  // Google Drive size test: Drive arranges its controls by how big it thinks the screen is.
-  // Same video, different pretend screen sizes (width x height), shrunk to fit the phone.
-  const DRIVE_OPTIONS = [
-    { label: "Current: Option C, trimmed", note: "Pretend screen 480 × 853, empty top hidden", cls: "tall fit crop", vw: 480, vh: 853, crop: 250 },
-    { label: "Option D: small phone", note: "Pretend screen 360 × 640", cls: "sized fit", vw: 360, vh: 640 },
-    { label: "Option E: shorter phone", note: "Pretend screen 480 × 640", cls: "sized fit", vw: 480, vh: 640 },
-    { label: "Option F: in between", note: "Pretend screen 560 × 640", cls: "sized fit", vw: 560, vh: 640 },
-    { label: "Option G: small tablet", note: "Pretend screen 600 × 800", cls: "sized fit", vw: 600, vh: 800 }
-  ];
+  // Google Drive: pretend 560 × 640 screen, shrunk to fit, top 165 hidden (coach's pick, Dec 6, 2026: Option F trimmed)
+  const DRIVE = { cls: "sized fit crop", vw: 560, vh: 640, crop: 165 };
 
   document.getElementById("list").innerHTML = TESTS.map((t, i) => {
     const e = toEmbed(t.url);
@@ -131,10 +123,8 @@ const TESTS = [
     let player = e ? '<div class="player ' + e.shape + '">' + frame(e.src, t.name) + '</div>' : '';
     // Google Drive: tall box, player drawn at computer size and shrunk to fit (coach's pick, Dec 6, 2026: Option C)
     if (e && e.site === "Google Drive") {
-      player = DRIVE_OPTIONS.map(o =>
-        '<div class="opt"><b>' + esc(o.label) + '</b><small>' + esc(o.note) + '</small>' +
-        '<div class="player ' + o.cls + '" style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px;--ar:' + o.vw + '/' + o.vh + (o.crop ? ';--crop:' + o.crop : '') + '" data-vw="' + o.vw + '">' +
-        frame(e.src, t.name) + '</div></div>').join("");
+      const o = DRIVE;
+      player = '<div class="player ' + o.cls + '" style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px;--ar:' + o.vw + '/' + (o.vh - o.crop) + ';--crop:' + o.crop + '" data-vw="' + o.vw + '">' + frame(e.src, t.name) + '</div>';
     }
     return '<section class="ex"><div class="ex-top"><span class="num">Test ' + (i + 1) + '</span><span class="src">' + esc(site) + '</span></div>' +
       '<h2>' + esc(t.name) + '</h2><div class="what">' + esc(t.what) + '</div>' + player +
