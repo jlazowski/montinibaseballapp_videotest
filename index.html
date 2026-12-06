@@ -122,9 +122,9 @@ const TESTS = [
     const e = toEmbed(t.url);
     const site = e ? e.site : "the website";
     let player = e ? '<div class="player ' + e.shape + '">' + frame(e.src, t.name) + '</div>' : '';
-    // Google Drive: wide box, player drawn at computer size and shrunk to fit (coach's pick, Dec 6, 2026: Option B)
+    // Google Drive: tall box, player drawn at computer size and shrunk to fit (coach's pick, Dec 6, 2026: Option C)
     if (e && e.site === "Google Drive") {
-      const o = DRIVE_OPTIONS[1];
+      const o = DRIVE_OPTIONS[2];
       player = '<div class="player ' + o.cls + '" style="--vw:' + o.vw + 'px;--vh:' + o.vh + 'px" data-vw="' + o.vw + '">' + frame(e.src, t.name) + '</div>';
     }
     return '<section class="ex"><div class="ex-top"><span class="num">Test ' + (i + 1) + '</span><span class="src">' + esc(site) + '</span></div>' +
